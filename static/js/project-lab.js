@@ -16,12 +16,12 @@
     },
     isl: {
       category: "COMPUTER VISION / ACCESSIBILITY",
-      title: "ISL Translator",
+      title: "ISL Alphabet Recognizer",
       number: "02 / 04",
-      description: "A real-time Indian Sign Language alphabet recognizer using MobileNetV2 transfer learning. Webcam inference, confidence scoring and offline text-to-speech feedback bring the model into a usable application.",
-      tech: ["Python", "Flask", "TensorFlow", "MobileNetV2", "Offline TTS"],
+      description: "A camera-based demonstrator for supported Indian Sign Language alphabet poses. Confidence filtering, stable-frame recognition, and no-sign transitions improve the fingerspelling workflow. It is not continuous word- or sentence-level translation.",
+      tech: ["Python", "Flask", "ONNX", "MobileNetV3"],
       live: "https://huggingface.co/spaces/hafiz88172/ISL-Translator",
-      liveLabel: "Open live demo",
+      liveLabel: "Open hosted demo",
       source: "https://github.com/Hafiz-alt/Sign-Language-Translator",
       color: 0x91dce0
     },
@@ -40,7 +40,7 @@
       category: "SUSTAINABILITY / FULL STACK",
       title: "ExoWaste",
       number: "04 / 04",
-      description: "An award-winning e-waste management platform for pickup scheduling, collection workflows and marketplace activity, with Supabase authentication and real-time updates. Recipient of the Best Project Award 2025.",
+      description: "An award-winning e-waste management platform for pickup scheduling, collection workflows and marketplace activity, with Supabase authentication and status tracking. Recipient of the Best Project Award 2025.",
       tech: ["React", "Vite", "Supabase", "Role-based workflows"],
       live: "https://exowaste.vercel.app/",
       liveLabel: "Open live product",
@@ -68,6 +68,33 @@
     let activeProject = "flowpilot";
     const artifacts = {};
     let renderOnce = () => {};
+    let threeReady = false;
+    const fallbackIcon = document.getElementById("labFallbackIcon");
+    const fallbackTitle = document.getElementById("labFallbackTitle");
+    const fallbackCopy = document.getElementById("labFallbackCopy");
+    const enable3D = document.getElementById("labEnable3D");
+    const instruction = document.getElementById("labInstruction");
+    let cleanup3D = () => {};
+
+    const showFallback = (heading, message, loading = false) => {
+      threeReady = false;
+      cleanup3D();
+      cleanup3D = () => {};
+      renderOnce = () => {};
+      canvas.hidden = true;
+      canvas.tabIndex = -1;
+      if (fallback) fallback.classList.add("visible");
+      if (fallbackTitle) fallbackTitle.textContent = heading;
+      if (fallbackCopy) fallbackCopy.textContent = message;
+      if (fallbackIcon) fallbackIcon.className = loading ? "fas fa-circle-notch fa-spin" : "fas fa-cubes";
+      if (enable3D) {
+        enable3D.disabled = loading;
+        enable3D.hidden = !loading;
+        if (loading) enable3D.textContent = "Loading 3D preview…";
+      }
+      if (instruction) instruction.textContent = "Choose a project to inspect";
+      if (sceneStatus) sceneStatus.textContent = loading ? "LOADING OPTIONAL 3D" : "PROJECT SELECTOR READY";
+    };
 
     const selectProject = (key) => {
       const data = PROJECTS[key];
@@ -96,7 +123,7 @@
         button.classList.toggle("is-active", selected);
         button.setAttribute("aria-pressed", String(selected));
       });
-      if (sceneStatus) sceneStatus.textContent = "SCENE " + data.number.replace(" / ", " — ") + " SELECTED";
+      if (sceneStatus && threeReady) sceneStatus.textContent = "SCENE " + data.number.replace(" / ", " — ") + " SELECTED";
       Object.entries(artifacts).forEach(([artifactKey, object]) => {
         object.traverse((child) => {
           if (child.material && "emissiveIntensity" in child.material) {
@@ -111,22 +138,25 @@
       renderOnce();
     }));
 
-    if (!window.THREE) {
-      if (fallback) fallback.classList.add("visible");
-      canvas.style.display = "none";
-      return;
-    }
+    // Project details and navigation work immediately without the 3D library.
+    canvas.tabIndex = -1;
+    selectProject(activeProject);
+    if (enable3D) enable3D.addEventListener("click", async () => {
+      showFallback("Loading 3D preview", "You can still browse projects while the scene loads.", true);
+      try {
+        const THREE = await loadThree();
+        startScene(THREE);
+      } catch (error) {
+        showFallback("Project selector ready", "The optional 3D preview is unavailable in this browser. All project details and links remain available.");
+      }
+    });
 
-    const THREE = window.THREE;
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
-    } catch (error) {
-      if (fallback) fallback.classList.add("visible");
-      canvas.style.display = "none";
-      return;
-    }
-
+    function startScene(THREE) {
+    canvas.hidden = false;
+    canvas.tabIndex = 0;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+    threeReady = true;
+    cleanup3D = () => renderer.dispose();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(0x000000, 0);
     if ("outputEncoding" in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
@@ -290,13 +320,14 @@
     let pointerStart = { x: 0, y: 0, rx: 0, ry: 0 };
 
     const resize = () => {
+      if (!threeReady) return;
       const width = Math.max(260, stage.clientWidth);
       const height = Math.max(280, canvas.clientHeight || 440);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.position.z = width < 480 ? 9.2 : (width < 640 ? 8.4 : 7.7);
       camera.updateProjectionMatrix();
-      renderer.render(scene, camera);
+      renderOnce();
     };
 
     const updatePointer = (event) => {
@@ -323,6 +354,7 @@
         }
         root.rotation.y = pointerStart.ry + dx * 0.006;
         root.rotation.x = Math.max(-0.22, Math.min(0.22, pointerStart.rx + dy * 0.003));
+        if (reducedMotion) renderOnce();
       } else {
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObjects(clickable, false);
@@ -361,8 +393,33 @@
     });
 
     const clock = new THREE.Clock();
-    renderOnce = () => renderer.render(scene, camera);
+    let animationFrame = 0;
+    let observer;
+    const onContextLost = (event) => {
+      event.preventDefault();
+      showFallback("Project selector ready", "The 3D context was lost. Continue using the project selector.");
+    };
+    const stopScene = cleanup3D;
+    cleanup3D = () => {
+      window.cancelAnimationFrame(animationFrame);
+      if (observer) observer.disconnect();
+      window.removeEventListener("resize", resize);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      stopScene();
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    renderOnce = () => {
+      if (!threeReady) return false;
+      try {
+        renderer.render(scene, camera);
+        return true;
+      } catch (error) {
+        showFallback("Project selector ready", "3D graphics are unavailable in this browser. Continue using the selector.");
+        return false;
+      }
+    };
     const animate = () => {
+      if (!threeReady) return;
       const time = clock.getElapsedTime();
       Object.entries(artifacts).forEach(([key, object]) => {
         if (!dragging && !reducedMotion) {
@@ -373,40 +430,27 @@
         object.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.09);
       });
       if (!dragging && !userInteracted && !reducedMotion) root.rotation.y = Math.sin(time * 0.18) * 0.045;
-      try {
-        renderer.render(scene, camera);
-      } catch (error) {
-        showFallback("WebGL rendering failed in this browser. Use the project selector to explore all projects.");
-        return;
-      }
-      window.requestAnimationFrame(animate);
+      if (renderOnce()) animationFrame = window.requestAnimationFrame(animate);
     };
 
-    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
-    window.addEventListener("resize", resize, { passive: true });
-    resize();
-    selectProject("flowpilot");
-    animate();
-    if (fallback) fallback.classList.remove("visible");
-    if (sceneStatus) sceneStatus.textContent = "SCENE 01 — READY";
-  };
-
-  const showFallback = (message) => {
-    const canvas = document.getElementById("projectLabCanvas");
-    const fallback = document.getElementById("projectLabFallback");
-    const status = document.getElementById("labSceneStatus");
-    if (canvas) canvas.style.display = "none";
-    if (fallback) {
-      fallback.classList.add("visible");
-      const copy = fallback.querySelector("span");
-      if (copy) copy.textContent = message || "3D graphics could not start here. Use the project selector to explore the work.";
+    if (window.ResizeObserver) {
+      observer = new ResizeObserver(resize);
+      observer.observe(stage);
     }
-    if (status) status.textContent = "PROJECT SELECTOR READY";
+    window.addEventListener("resize", resize, { passive: true });
+    selectProject(activeProject);
+    resize();
+    if (!threeReady) return;
+    if (fallback) fallback.classList.remove("visible");
+    if (enable3D) enable3D.hidden = true;
+    if (instruction) instruction.textContent = "Drag to orbit · Select to inspect";
+    if (!reducedMotion) animate();
+    }
   };
 
-  const bootProjectLab = () => {
+  const loadThree = () => new Promise((resolve, reject) => {
     if (window.THREE) {
-      try { initProjectLab(); } catch (error) { showFallback("3D engine error. The project selector is still available."); }
+      resolve(window.THREE);
       return;
     }
     const sources = [
@@ -417,50 +461,40 @@
     let index = 0;
     const tryNextSource = () => {
       if (window.THREE) {
-        try { initProjectLab(); } catch (error) { showFallback("3D engine error. The project selector is still available."); }
+        resolve(window.THREE);
         return;
       }
       if (index >= sources.length) {
-        showFallback("The 3D library could not load. Use the project selector to explore every project.");
+        reject(new Error("3D library unavailable"));
         return;
       }
       const script = document.createElement("script");
       script.src = sources[index++];
       script.async = true;
       let settled = false;
-      const timer = window.setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        script.remove();
-        tryNextSource();
-      }, 7000);
-      script.onload = () => {
+      const finish = () => {
         if (settled) return;
         settled = true;
         window.clearTimeout(timer);
+        script.onload = script.onerror = null;
         if (window.THREE) {
-          try { initProjectLab(); } catch (error) { showFallback("3D engine error. The project selector is still available."); }
+          resolve(window.THREE);
         } else {
           script.remove();
           tryNextSource();
         }
       };
-      script.onerror = () => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        script.remove();
-        tryNextSource();
-      };
+      const timer = window.setTimeout(finish, 5000);
+      script.onload = finish;
+      script.onerror = finish;
       document.head.appendChild(script);
     };
     tryNextSource();
-  };
+  });
 
-  const boot = () => bootProjectLab();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot, { once: true });
+    document.addEventListener("DOMContentLoaded", initProjectLab, { once: true });
   } else {
-    boot();
+    initProjectLab();
   }
 })();
