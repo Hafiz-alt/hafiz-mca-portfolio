@@ -153,3 +153,13 @@ body{background:radial-gradient(ellipse at 10% 10%,rgba(70,139,91,.12),transpare
 .pkg-orbit-b{width:245px;height:100px;transform:translate(-50%,-50%) rotate(22deg);border-color:rgba(217,183,120,.2)}
 .lab-open-link[hidden]{display:none!important}
 @media(max-width:460px){.pkg-cube{padding:15px 16px}.pkg-cube strong{font-size:.7rem}}
+
+/* The selector is useful without optional WebGL; preserve keyboard focus and mobile layout. */
+#projectLabCanvas[hidden],.lab-enable-3d[hidden]{display:none!important}
+.lab-stage:has(#projectLabCanvas[hidden]){min-height:340px}
+.lab-fallback{padding:28px 24px 52px}
+.lab-fallback>span{max-width:35ch;line-height:1.6}
+.lab-enable-3d{margin-top:8px;font-size:.85rem}
+.lab-enable-3d:disabled{opacity:.65;cursor:wait}
+.lab-select:focus-visible,.lab-enable-3d:focus-visible,#projectLabCanvas:focus-visible{outline:2px solid #c5f36b;outline-offset:3px}
+@media(max-width:460px){.lab-stage:has(#projectLabCanvas[hidden]){min-height:260px}.lab-fallback{padding:22px 18px 45px}}
