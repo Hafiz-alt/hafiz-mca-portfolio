@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hafiz Muhammed P H | Full Stack & AI/ML Developer</title>
     <meta name="description"
-        content="Hafiz Muhammed P H — full-stack and AI/ML developer building thoughtful web, mobile, and machine learning products. Explore award-winning work, shipped apps, and interactive project demos.">
+        content="Hafiz Muhammed P H — MCA 2027, full-stack software development and applied AI. Explore award-winning projects, published Python tooling and team-based recruitment platform work.">
     <link rel="canonical" href="https://hafiz-mca-portfolio.onrender.com/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Hafiz Muhammed P H | Full Stack & AI/ML Developer">
@@ -23,7 +23,8 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-refresh.css') }}?v=20261024-2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-refresh.css') }}?v=20261231-1">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}.project-lab{display:none!important}</style></noscript>
 </head>
 
 <body>
@@ -66,7 +67,7 @@
                 <div class="hero-content">
                     <div class="hero-badge">
                         <span class="pulse-dot"></span>
-                        <span>Open to internships and entry-level roles</span>
+                        <span>Seeking 2027 graduate software engineering roles</span>
                     </div>
                     
                     <h1 class="hero-title">
@@ -75,9 +76,9 @@
                     </h1>
                     
                     <p class="hero-subtitle">
-                        Full Stack & AI/ML Developer building deployed products with
-                        <span class="highlight">React</span>, <span class="highlight">Flask</span>,
-                        <span class="highlight">React Native</span>, and <span class="highlight">TensorFlow</span>.
+                        Final-year MCA student and software developer building
+                        <span class="highlight">full-stack applications</span>, <span class="highlight">backend services</span>,
+                        and <span class="highlight">applied AI</span> products. Available for full-time work after graduation in 2027.
                     </p>
                     
                     <div class="hero-stats">
@@ -102,7 +103,7 @@
                             <span>View My Work</span>
                             <i class="fas fa-arrow-right"></i>
                         </a>
-                        <a href="{{ url_for('static', filename='docs/Hafiz_Resume.pdf') }}" target="_blank" class="btn btn-secondary">
+                        <a href="{{ url_for('static', filename='docs/Hafiz_Resume.pdf') }}" target="_blank" rel="noopener" class="btn btn-secondary">
                             <span><i class="fas fa-file-arrow-down"></i> View Resume</span>
                         </a>
                     </div>
@@ -149,7 +150,7 @@
                 <div class="section-header reveal">
                     <span class="section-tag">About Me</span>
                     <h2 class="section-title">Who I Am <span class="title-icon"><i class="fas fa-user"></i></span></h2>
-                    <p class="section-subtitle">A passionate developer turning ideas into digital experiences</p>
+                    <p class="section-subtitle">Software development · Full stack · Applied AI</p>
                 </div>
                 
                 <div class="about-grid reveal">
@@ -167,12 +168,12 @@
                             </p>
                             <p class="content-text">
                                 My work includes an award-winning e-waste platform, an offline-first parking app,
-                                and a real-time Indian Sign Language recognition system. I also build AI-assisted
+                                and an Indian Sign Language alphabet recognition demonstrator. I also build AI-assisted
                                 workflows with a focus on reliable product behaviour, not just a chatbot demo.
                             </p>
                             <div class="experience-note">
                                 <span class="experience-note-mark"><i class="fas fa-code"></i></span>
-                                <div><span class="experience-kicker">CURRENT EXPERIENCE</span><strong>Web Developer · RLabz, Rajagiri College</strong><p>Building a faculty recruitment platform with Django and translating stakeholder requirements into usable workflows.</p></div>
+                                <div><span class="experience-kicker">INSTITUTIONAL TEAM PROJECT</span><strong>Faculty Recruitment Platform · RLabz, Rajagiri College</strong><p>Collaborated with faculty and teammates to develop a Django/PostgreSQL recruitment portal, translating stakeholder requirements into application workflows. Prepared for institutional hosting.</p></div>
                             </div>
                         </div>
                     </div>
@@ -348,30 +349,31 @@
                 <div class="section-header reveal">
                     <span class="section-tag">My Work</span>
                     <h2 class="section-title">Featured Projects <span class="title-icon"><i class="fas fa-project-diagram"></i></span></h2>
-                    <p class="section-subtitle">Products I designed, built, and shipped across web, mobile, and AI</p>
+                    <p class="section-subtitle">Selected work across web, mobile, developer tooling and applied AI</p>
                 </div>
                 
                 
-                <div class="project-lab reveal" id="projectLab" aria-label="Interactive three-dimensional project explorer">
+                <div class="project-lab reveal" id="projectLab" aria-label="Interactive project explorer">
                     <div class="lab-topline">
                         <div>
                             <span class="lab-kicker">INTERACTIVE PROJECT FIELD</span>
                             <h3>Explore the workbench.</h3>
-                            <p>Choose a project artifact to inspect what it does, how it was built, and where to explore the real product.</p>
+                            <p>Choose a project to inspect its purpose, technologies and source code. The optional 3D scene is a visual way to explore the same work.</p>
                         </div>
-                        <span class="lab-instruction"><i class="fas fa-arrows-rotate"></i> Drag to orbit <span>·</span> Select to inspect</span>
+                        <span class="lab-instruction" id="labInstruction">Choose a project to inspect</span>
                     </div>
                     <div class="lab-layout">
                         <div class="lab-stage" id="projectLabStage">
-                            <canvas id="projectLabCanvas" aria-label="Interactive 3D workstation. Drag to rotate and click a project artifact." tabindex="0"></canvas>
+                            <canvas id="projectLabCanvas" aria-label="Interactive 3D workstation. Drag to rotate and click a project artifact." tabindex="0" hidden></canvas>
                             <div class="lab-stage-meta">
                                 <span><span class="lab-live-dot"></span> REAL PROJECTS / REAL CODE</span>
-                                <span id="labSceneStatus">LOADING 3D ENGINE</span>
+                                <span id="labSceneStatus">PROJECT SELECTOR READY</span>
                             </div>
                             <div class="lab-fallback visible" id="projectLabFallback" role="status">
-                                <i class="fas fa-circle-notch fa-spin"></i>
-                                <strong>Starting the 3D workbench</strong>
-                                <span>Loading the interactive scene…</span>
+                                <i class="fas fa-cubes" id="labFallbackIcon" aria-hidden="true"></i>
+                                <strong id="labFallbackTitle">Explore the projects</strong>
+                                <span id="labFallbackCopy">Use the selector to view each project. The 3D workbench is optional.</span>
+                                <button type="button" class="btn btn-secondary lab-enable-3d" id="labEnable3D">Enable 3D preview</button>
                             </div>
                         </div>
                         <aside class="lab-detail" aria-live="polite">
@@ -389,7 +391,7 @@
                             </div>
                             <div class="lab-selector" role="group" aria-label="Choose a project">
                                 <button type="button" class="lab-select is-active" data-project-select="flowpilot" aria-pressed="true"><span>01</span> FlowPilot</button>
-                                <button type="button" class="lab-select" data-project-select="isl" aria-pressed="false"><span>02</span> ISL Translator</button>
+                                <button type="button" class="lab-select" data-project-select="isl" aria-pressed="false"><span>02</span> ISL Alphabet Recognizer</button>
                                 <button type="button" class="lab-select" data-project-select="spotsaver" aria-pressed="false"><span>03</span> SpotSaver</button>
                                 <button type="button" class="lab-select" data-project-select="exowaste" aria-pressed="false"><span>04</span> ExoWaste</button>
                             </div>
@@ -413,6 +415,31 @@
                         <h3 class="project-title">FlowPilot</h3>
                         <p class="project-description">An AI-powered project management platform that generates task breakdowns, sprint risk analysis and weekly status reports from live project context, with a deterministic fallback when the AI provider is unavailable.</p>
                         <div class="project-footer"><div class="project-tech"><span>Next.js</span><span>TypeScript</span><span>PostgreSQL</span><span>Prisma</span><span>Groq API</span></div><div class="project-links"><a href="https://flowpilot-ai-virid.vercel.app" target="_blank" rel="noopener" class="project-link"><i class="fas fa-arrow-up-right-from-square"></i> Live App</a><a href="https://github.com/Hafiz-alt/flowpilot-ai" target="_blank" rel="noopener" class="project-link muted"><i class="fab fa-github"></i> Code</a></div></div>
+                    </article>
+
+                    <article class="project-card reveal featured-project" data-project-card="django-llm-cache">
+                        <div class="project-art art-package" aria-hidden="true">
+                            <span class="art-caption">PUBLISHED OPEN-SOURCE / LLM CACHE</span>
+                            <div class="pkg-cube"><i class="fas fa-cubes"></i><span>pip install</span><strong>django-llm-cache</strong></div>
+                            <span class="pkg-orbit pkg-orbit-a"></span><span class="pkg-orbit pkg-orbit-b"></span>
+                            <span class="art-index">PY / LLM</span>
+                        </div>
+                        <div class="project-header"><div class="project-badge package"><i class="fas fa-box"></i><span>Published on PyPI</span></div><div class="project-icons"><i class="fab fa-python" title="Python"></i><i class="fas fa-database" title="Caching"></i></div></div>
+                        <h3 class="project-title">django-llm-cache</h3>
+                        <p class="project-description">Published open-source Python package that caches repeated LLM responses in Django applications, using deterministic cache keys, configurable expiry and fail-open handling for cache backend failures.</p>
+                        <div class="project-footer"><div class="project-tech"><span>Python</span><span>Django</span><span>Caching</span><span>PyPI</span></div><div class="project-links"><a href="https://pypi.org/project/django-llm-cache/" target="_blank" rel="noopener" class="project-link"><i class="fas fa-arrow-up-right-from-square"></i> PyPI Package</a><a href="https://github.com/Hafiz-alt/django-llm-cache" target="_blank" rel="noopener" class="project-link muted"><i class="fab fa-github"></i> Code</a></div></div>
+                    </article>
+
+                    <article class="project-card reveal" data-project-card="enterprise-ai-gateway">
+                        <div class="project-art art-terminal" aria-hidden="true">
+                            <span class="art-caption">BACKEND ENGINEERING / AI INFRASTRUCTURE</span>
+                            <div class="terminal-window"><div class="terminal-bar"><i></i><i></i><i></i></div><div><span class="term-green">› request</span> semantic lookup</div><div><span class="term-gold">› proxy</span> stream or return cache</div><div><span class="term-green">✓ trace</span> record telemetry</div></div>
+                            <span class="art-index">RUST / AI</span>
+                        </div>
+                        <div class="project-header"><div class="project-badge status"><i class="fas fa-server"></i><span>Backend Project</span></div><div class="project-icons"><i class="fas fa-bolt" title="Asynchronous I/O"></i><i class="fas fa-database" title="Cache"></i></div></div>
+                        <h3 class="project-title">Enterprise AI Gateway</h3>
+                        <p class="project-description">Rust-based asynchronous reverse proxy for LLM APIs with semantic vector caching, server-sent event streaming, and OpenTelemetry tracing. Containerized for reproducible deployment.</p>
+                        <div class="project-footer"><div class="project-tech"><span>Rust</span><span>Axum</span><span>Tokio</span><span>Docker</span></div><div class="project-links"><a href="https://github.com/Hafiz-alt/enterprise-ai-gateway" target="_blank" rel="noopener" class="project-link muted"><i class="fab fa-github"></i> Source &amp; Architecture</a></div></div>
                     </article>
 
 <article class="project-card reveal">
@@ -467,7 +494,7 @@
                         <div class="project-header">
                             <div class="project-badge status">
                                 <i class="fas fa-circle"></i>
-                                <span>Live Demo</span>
+                                <span>ML Demo</span>
                             </div>
                             <div class="project-icons">
                                 <i class="fab fa-python" title="Python"></i>
@@ -475,21 +502,20 @@
                                 <i class="fab fa-docker" title="Docker"></i>
                             </div>
                         </div>
-                        <h3 class="project-title">ISL Translator</h3>
+                        <h3 class="project-title">ISL Alphabet Recognizer</h3>
                         <p class="project-description">
-                            Real-time Indian Sign Language to text and speech recognition using MobileNetV2,
-                            webcam inference and offline TTS, packaged in Docker and deployed on Hugging Face Spaces.
+                            Camera-based demonstrator for supported Indian Sign Language alphabet poses, using confidence filtering and stable-frame recognition. The current training pipeline targets MobileNetV3 ONNX; it is a fingerspelling demo, not continuous translation.
                         </p>
                         <div class="project-footer">
                             <div class="project-tech">
                                 <span>Flask</span>
-                                <span>TensorFlow</span>
-                                <span>MobileNetV2</span>
+                                <span>ONNX</span>
+                                <span>MobileNetV3</span>
                                 <span>Docker</span>
                             </div>
                             <div class="project-links">
                                 <a href="https://huggingface.co/spaces/hafiz88172/ISL-Translator" target="_blank" rel="noopener" class="project-link">
-                                    <i class="fas fa-arrow-up-right-from-square"></i> Live Demo
+                                    <i class="fas fa-arrow-up-right-from-square"></i> Hosted Demo
                                 </a>
                                 <a href="https://github.com/Hafiz-alt/Sign-Language-Translator" target="_blank" rel="noopener" class="project-link muted">
                                     <i class="fab fa-github"></i> Code
@@ -621,7 +647,7 @@
                 <div class="section-header reveal">
                     <span class="section-tag">Get In Touch</span>
                     <h2 class="section-title">Let's Connect <span class="title-icon"><i class="fas fa-paper-plane"></i></span></h2>
-                    <p class="section-subtitle">Open to full-stack and AI/ML internship or entry-level opportunities</p>
+                    <p class="section-subtitle">Seeking full-time graduate software engineering, backend and applied AI roles after MCA graduation in 2027</p>
                 </div>
                 
                 <div class="contact-wrapper reveal">
@@ -663,7 +689,7 @@
                                 <span class="submit-label">Send Message</span>
                                 <i class="fas fa-paper-plane"></i>
                             </button>
-                            <p class="form-note">Messages are delivered securely to my email inbox.</p>
+                            <p class="form-note">The form uses a third-party delivery service. You can also email me directly.</p>
                         </form>
                     </div>
                     
@@ -684,7 +710,7 @@
                             </div>
                             <div class="info-content">
                                 <h4>Resume</h4>
-                                <a href="{{ url_for('static', filename='docs/Hafiz_Resume.pdf') }}" target="_blank">
+                                <a href="{{ url_for('static', filename='docs/Hafiz_Resume.pdf') }}" target="_blank" rel="noopener">
                                     View Resume
                                 </a>
                             </div>
@@ -753,7 +779,7 @@
                 <a href="mailto:hafizmdph88172@gmail.com" class="social-link">
                     <i class="fas fa-envelope"></i>
                 </a>
-                <a href="{{ url_for('static', filename='docs/Hafiz_Resume.pdf') }}" target="_blank" class="social-link"
+                <a href="{{ url_for('static', filename='docs/Hafiz_Resume.pdf') }}" target="_blank" rel="noopener" class="social-link"
                    title="View resume">
                     <i class="fas fa-file-lines"></i>
                 </a>
@@ -779,7 +805,7 @@
     </button>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/project-lab.js') }}?v=20261024-2" defer></script>
+    <script src="{{ url_for('static', filename='js/project-lab.js') }}?v=20261231-1" defer></script>
 </body>
 
 </html>
